@@ -1,126 +1,103 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Capy Doku</title><meta name="claude:search" content="Capy Doku is a cozy capybara logic puzzle. Place one capybara in every row, column and colored pond without any two touching, with hearts, hints and a daily board.">
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>أبو علي</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f3e9d8;--card:#fffaf0;--ink:#4a3527;--soft:#7d9b6a;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#2a211b;--card:#3a2e25;--ink:#f3e9d8;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#2a211b;--card:#3a2e25;--ink:#f3e9d8}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,sans-serif;text-align:center}
-main{max-width:440px;margin:auto;padding:12px}h1{margin:4px;font-size:28px}
-.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap}
-button{font:inherit;border:0;border-radius:14px;padding:10px 14px;background:var(--card);color:var(--ink);box-shadow:0 2px 0 #0003;cursor:pointer}
-button:active{transform:translateY(2px)}button:disabled{opacity:.4}
-#b{display:grid;gap:3px;background:#5b4030;padding:5px;border-radius:16px;touch-action:none;user-select:none}
-.c{aspect-ratio:1;border-radius:8px;display:grid;place-items:center;font-weight:700;color:#4a3527;font-size:22px;padding:0;min-width:0;box-shadow:none}
-.c svg{width:92%;animation:pop .35s}@keyframes pop{from{transform:scale(0)}70%{transform:scale(1.2)}}
-.bad{animation:sh .4s;outline:3px solid #b5432f}@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-.hint{outline:4px dashed #3f6b3a}#mascot svg{width:64px}#msg{min-height:44px;margin:8px}
-dialog{border:0;border-radius:20px;background:var(--card);color:var(--ink);text-align:center;max-width:300px}dialog svg{width:120px}
-</style></head><body><main>
-<h1>Capy Doku</h1><div class="bar"><span id="lv"></span><span id="mascot"></span><span id="hp"></span></div>
-<div id="b"></div><p id="msg" aria-live="polite"></p>
-<div class="bar" style="justify-content:center"><button id="hint"></button><button id="undo">Undo marks</button><button id="reset">Restart</button></div>
-<div class="bar" style="justify-content:center"><button id="prev">‹ Level</button><button id="daily">Daily</button><button id="next">Level ›</button><button id="snd"></button></div>
-<p><small>One capybara in each row, column and pond. No touching, even at corners.<br>Tap: ✕ · Drag: many ✕ · Double-tap or right-click: capybara</small></p>
-<dialog id="d"><div id="di"></div><button id="ok"></button></dialog></main>
+:root{color-scheme:light dark;--bg:#eef3f1;--card:#fff;--ink:#1c2b2a;--acc:#1f7a6c;--on:#fff;--amb:#8a5a00}
+@media(prefers-color-scheme:dark){:root{--bg:#14201f;--card:#1e2e2c;--ink:#e7efed;--acc:#5cc2b0;--on:#0f1c1a;--amb:#f0bd5a}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif}
+main{max-width:26rem;margin:auto;padding:20px 16px;text-align:center}
+button,input{font:inherit;border:0;border-radius:14px;min-height:52px;color:var(--ink);background:var(--card)}
+button:disabled{opacity:.4}
+.main{background:var(--acc);color:var(--on);font-weight:600;width:100%;margin-top:10px}
+input{width:100%;text-align:center;margin-top:16px}
+.slots,.pad{display:grid;gap:8px;direction:ltr}
+.slots{grid-template-columns:repeat(4,1fr);margin:14px 0}
+.slots span{background:var(--card);border-radius:14px;font-size:2rem;min-height:64px;display:grid;place-content:center}
+.pad{grid-template-columns:repeat(3,1fr)}
+ul{list-style:none;padding:0}
+li{background:var(--card);border-radius:14px;padding:8px 14px;margin-top:8px;display:flex;justify-content:space-between;gap:8px}
+.ok{color:var(--acc)}.mv{color:var(--amb)}
+</style>
+</head>
+<body>
+<main>
+<h1>أبو علي</h1>
+<p id="msg">جاري الاتصال…</p>
+<div id="lobby" hidden>
+<button class="main" id="create">أنشئ غرفة</button>
+<input id="code" inputmode="numeric" maxlength="6" placeholder="رمز غرفة صاحبك">
+<button class="main" id="join">ادخل</button>
+</div>
+<button class="main" id="share" hidden>أرسل الرابط لصاحبك</button>
+<div id="play" hidden>
+<div class="slots" id="slots"></div><div class="pad" id="pad"></div>
+<button class="main" id="send"></button>
+</div>
+<p id="mine"></p><ul id="log"></ul>
+<button class="main" id="again" hidden>لعبة جديدة</button>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
-const $=id=>document.getElementById(id),COL=['#e8c39e','#b9d3a2','#f2dc9b','#d9b3a6','#a9cfc6','#d5c4e0','#f0b98d','#c9c2a0','#b7c7e3'];
-const load=()=>{try{return+localStorage.n1||1}catch(e){return 1}},store=v=>{try{localStorage.n1=Math.max(v,load())}catch(e){}};
-function capy(m){const eye=m=='sad'?'M16 27l8 3M48 27l-8 3':m=='happy'?'M15 29q5-6 9 0M40 29q5-6 9 0':'M18 28h4M42 28h4';
-return `<svg viewBox="0 0 64 64" aria-label="capybara"><g fill="#8a5a3b"><circle cx="14" cy="15" r="7"/><circle cx="50" cy="15" r="7"/></g><rect x="7" y="12" width="50" height="48" rx="21" fill="#b07c52"/><rect x="17" y="35" width="30" height="22" rx="11" fill="#8a5a3b"/><path d="${eye}" stroke="#2e1d12" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M26 42v3M38 42v3M27 51q5 ${m=='sad'?-4:4} 10 0" stroke="#2e1d12" stroke-width="3" stroke-linecap="round" fill="none"/>${m=='happy'?'<circle cx="32" cy="9" r="8" fill="#f29b38"/><path d="M32 2q7-4 9 2-6 3-9-2" fill="#7d9b6a"/>':''}</svg>`}
-function rng(s){return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-const near=(n,i)=>[-n,n,-1,1].map(d=>i+d).filter(j=>j>=0&&j<n*n&&(Math.abs(j-i)==n||(j/n|0)==(i/n|0)));
-function solve(n,reg){const out=[],cols=[],used=[];(function go(r,p){if(out.length>1)return;if(r==n){out.push([...cols]);return}
-for(let c=0;c<n;c++){const g=reg[r*n+c];if(cols.includes(c)||used[g]||Math.abs(c-p)<2)continue;cols.push(c);used[g]=1;go(r+1,c);cols.pop();used[g]=0}})(0,-9);return out}
-function connected(n,reg,g){const all=reg.map((v,i)=>v==g?i:-1).filter(i=>i>=0),seen=[all[0]];for(const i of seen)for(const j of near(n,i))if(reg[j]==g&&!seen.includes(j))seen.push(j);return seen.length==all.length}
-function make(n,seed){const R=rng(seed),pick=a=>a[R()*a.length|0];for(;;){let s;do{s=[...Array(n).keys()].map(v=>[R(),v]).sort((a,b)=>a[0]-b[0]).map(a=>a[1])}while(s.some((c,i)=>i&&Math.abs(c-s[i-1])<2));
-const reg=Array(n*n).fill(-1),Q=s.map((c,r)=>r*n+c);Q.forEach((q,g)=>reg[q]=g);
-while(reg.includes(-1)){const e=[];reg.forEach((g,i)=>{if(g>=0)for(const j of near(n,i))if(reg[j]<0)e.push([j,g])});const[j,g]=pick(e);reg[j]=g}
-for(let k=0;k<300;k++){const sols=solve(n,reg);if(sols.length==1)return{n,reg,sol:Q};const alt=sols.find(a=>a.some((c,r)=>c!=s[r]));const cells=alt.map((c,r)=>r*n+c).filter(i=>!Q.includes(i));const i=pick(cells),old=reg[i],to=near(n,i).map(j=>reg[j]).filter(g=>g!=old);if(!to.length)continue;reg[i]=pick(to);if(!connected(n,reg,old))reg[i]=old}}}
-let level=load(),isDaily=false,P,cell,hp,hints,hist,over,sound=true,ac;
-function beep(...f){if(!sound)return;ac=ac||new AudioContext();ac.resume();f.forEach((v,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.09;o.type='triangle';o.frequency.setValueAtTime(v,t);o.frequency.exponentialRampToValueAtTime(v*1.25,t+.08);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.14);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.15)})}
-function start(){const day=+new Date().toLocaleDateString('en-CA').replace(/-/g,'');const n=isDaily?8:level<3?4:level<6?5:level<13?6:level%10==0?9:level%10==1?6:level<41?7:level<121?8-(level%3==0):8+(level%2);
-P=make(n,isDaily?day:level*7919);cell=Array(n*n).fill(0);hp=3;hints=3;hist=[];over=false;
-if(!isDaily&&level<4)cell[P.sol[0]]=2;
-const b=$('b');b.style.gridTemplateColumns=`repeat(${n},1fr)`;b.innerHTML='';P.reg.forEach((g,i)=>{const e=document.createElement('button');e.className='c';e.dataset.i=i;e.style.background=COL[g];b.append(e)});
-$('msg').textContent=level<4&&!isDaily?'One capybara is already soaking. Cross out its row, column, pond and neighbours.':'Find a spot for every capybara.';$('mascot').innerHTML=capy();draw()}
-function draw(){[...$('b').children].forEach((e,i)=>{if(e.dataset.v!=cell[i]){e.dataset.v=cell[i];e.innerHTML=cell[i]==2?capy():cell[i]==1?'✕':''}e.setAttribute('aria-label',`row ${(i/P.n|0)+1} column ${i%P.n+1} ${['empty','crossed','capybara'][cell[i]]}`)});
-$('lv').textContent=isDaily?'Daily':'Level '+level;$('hp').textContent='❤️'.repeat(hp)+'🤍'.repeat(3-hp);$('hint').textContent=`💡 Hint (${hints})`;$('hint').disabled=!hints||over;$('next').disabled=isDaily||level>=load();$('prev').disabled=isDaily||level<2;$('daily').textContent=isDaily?'Back to levels':'Daily';$('snd').textContent=sound?'🔊':'🔇'}
-function end(win){over=true;if(win&&!isDaily)store(level+1);$('di').innerHTML=capy(win?'happy':'sad')+`<h2>${win?'Splash! Solved':'Out of hearts'}</h2>`;$('ok').textContent=win?(isDaily?'Back to levels':'Next level'):'Retry';$('ok').onclick=()=>{$('d').close();if(win){if(isDaily)isDaily=false;else level++}start()};$('mascot').innerHTML=capy(win?'happy':'sad');beep(...win?[392,494,587,784]:[220,175,131]);draw();setTimeout(()=>$('d').showModal(),400)}
-function place(i){if(over||cell[i]==2)return;if(P.sol.includes(i)){cell[i]=2;hist=[];beep(330,495);$('mascot').innerHTML=capy('happy');$('msg').textContent='Ahh, a perfect soak.';draw();if(P.sol.every(q=>cell[q]==2))end(true)}else{cell[i]=1;hp--;beep(160,120);$('mascot').innerHTML=capy('sad');$('msg').textContent='Not there! You lost a heart.';const e=$('b').children[i];e.classList.remove('bad');void e.offsetWidth;e.classList.add('bad');setTimeout(()=>e.classList.remove('bad'),500);draw();if(!hp)end(false)}}
-const clash=(a,b)=>{const n=P.n,r=Math.abs((a/n|0)-(b/n|0)),c=Math.abs(a%n-b%n);return !r||!c||P.reg[a]==P.reg[b]||(r<2&&c<2)};
-let paint=null,last=[-1,0],seen;
-const at=e=>{const t=document.elementFromPoint(e.clientX,e.clientY)?.closest('.c');return t?+t.dataset.i:-1};
-function mark(i){if(i<0||seen.has(i)||cell[i]==2)return;seen.add(i);if(cell[i]!=paint){hist.push([i,cell[i]]);cell[i]=paint;beep(600);draw()}}
-$('b').onpointerdown=e=>{if(e.button||over)return;const i=at(e);if(i<0)return;if(last[0]==i&&Date.now()-last[1]<350){last=[-1,0];paint=null;return place(i)}last=[i,Date.now()];paint=cell[i]==1?0:1;seen=new Set;mark(i)};
-$('b').onpointermove=e=>{if(paint!==null){const i=at(e);if(i!=last[0])last=[-1,0];mark(i)}};
-onpointerup=onpointercancel=()=>paint=null;
-$('b').oncontextmenu=e=>{e.preventDefault();const i=at(e);if(e.pointerType!='touch'&&i>=0){paint=null;place(i)}};
-$('b').onkeydown=e=>{const i=+e.target.dataset.i;if(e.key=='Enter'){e.preventDefault();place(i)}if(e.key==' '&&!over){e.preventDefault();paint=cell[i]==1?0:1;seen=new Set;mark(i);paint=null}};
-function hint(){const all=[...cell.keys()],caps=all.filter(i=>cell[i]==2);let t=all.filter(i=>!cell[i]&&caps.some(q=>clash(i,q))),m='These spots share a row, column or pond with a capybara, or touch it. Crossed out.',v=1;
-if(!t.length){const n=P.n;for(const[name,f]of[['pond',i=>P.reg[i]],['row',i=>i/n|0],['column',i=>i%n]])for(let u=0;u<n&&!t.length;u++){const o=all.filter(i=>f(i)==u&&cell[i]!=1);if(o.length==1&&!cell[o[0]]){t=o;v=2;m=`This ${name} has only one open spot left.`}}}
-if(!t.length){const o=all.filter(i=>!cell[i]&&!P.sol.includes(i));t=o.slice(0,1);m='No capybara fits here. Crossed out.'}
-if(!t.length){t=P.sol.filter(q=>cell[q]!=2).slice(0,1);v=2;m='Here is a safe spot.'}
-hints--;t.forEach(i=>{const e=$('b').children[i];e.classList.add('hint');setTimeout(()=>e.classList.remove('hint'),1500)});$('msg').textContent=m;beep(523,659);if(v==2)place(t[0]);else t.forEach(i=>cell[i]=1);draw()}
-$('hint').onclick=hint;$('undo').onclick=()=>{if(over)return;const h=hist.pop();if(h)cell[h[0]]=h[1];draw()};$('reset').onclick=start;
-$('prev').onclick=()=>{level--;start()};$('next').onclick=()=>{level++;start()};$('daily').onclick=()=>{isDaily=!isDaily;start()};$('snd').onclick=()=>{sound=!sound;draw()};
-$('d').oncancel=e=>e.preventDefault();start();
-</script><dialog id="m"></dialog>
-<style>#prev,#prev~button{display:none}#m{width:300px;max-height:85vh}#m button{margin:4px}#m .w{display:block;width:90%;margin:8px auto}.g{display:grid;grid-template-columns:repeat(5,1fr)}.g button{padding:8px 0;font-size:13px}.hint{animation:gl 1s infinite alternate}@keyframes gl{to{filter:brightness(1.25)}}.why{background:#f6dc8a!important}#msg{background:var(--card);border-radius:14px;padding:10px}</style>
-<script>
-const W=['🌿 Reed Pond','🍊 Orange Grove','♨️ Hot Spring','🌙 Moon River','👑 Capy Kingdom'],NAMES='tan green yellow pink teal lilac orange olive blue'.split(' ');
-const get=(k,d)=>{try{return JSON.parse(localStorage[k])}catch(e){return d}},put=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch(e){}};
-const wrap=()=>Math.min(4,(level-1)/40|0);let pending=null;
-const clear=()=>{pending=null;[...$('b').children].forEach(e=>e.classList.remove('hint','why'))};
-const d0=draw,s0=start,e0=end,p0=place,m0=mark;
-draw=()=>{d0();$('hint').textContent=pending?'✅ Apply':`💡 Hint (${hints})`;$('hint').disabled=over||(!hints&&!pending);if(!isDaily){$('lv').textContent=`${W[wrap()].slice(0,2)} ${level}`;if(!over)put('n1b',{level,cell,hp,hints})}};
-start=()=>{const s=get('n1b');pending=null;s0();if(!isDaily&&s&&s.level==level&&s.cell.length==cell.length){({cell,hp,hints}=s);draw()}$('b').style.background=['#5b4030','#8a5a20','#35605c','#343a66','#6d3f5c'][isDaily?0:wrap()]};
-end=w=>{put('n1b',0);if(w&&!isDaily){const s=get('n1s',{});s[level]=Math.max(s[level]||0,Math.max(1,hp-(hints<3)));put('n1s',s)}e0(w)};
-place=i=>{clear();p0(i);draw()};mark=i=>{if(pending){clear();draw()}m0(i)};
-function think(){const n=P.n,all=[...cell.keys()],rc=i=>`row ${(i/n|0)+1}, column ${i%n+1}`;
-const units=[];for(const[k,f]of[['pond',i=>P.reg[i]],['row',i=>i/n|0],['column',i=>i%n]])for(let u=0;u<n;u++)units.push({name:k=='pond'?`the ${NAMES[u]} pond`:`${k} ${u+1}`,k,c:all.filter(i=>f(i)==u)});
-const bad=P.sol.find(q=>cell[q]==1);if(bad!=null)return{t:[bad],v:0,m:`Your ✕ at ${rc(bad)} is wrong. A capybara can live there, so remove it first.`};
-const caps=all.filter(i=>cell[i]==2);for(const q of caps){const t=all.filter(i=>!cell[i]&&clash(i,q));if(t.length)return{t,why:[q],v:1,m:`The capybara at ${rc(q)} owns its row, column, pond and the 8 squares around it. None of the glowing squares can hold another.`}}
-const open=units.filter(u=>!u.c.some(i=>cell[i]==2)).map(u=>({...u,o:u.c.filter(i=>!cell[i])}));
-for(const u of open)if(u.o.length==1)return{t:u.o,v:2,m:`${u.name} needs one capybara and only one square is still open, so it must go there.`};
-for(const u of open)for(const[k,f]of[['row',i=>i/n|0],['column',i=>i%n],['pond',i=>P.reg[i]]]){if(k==u.k||(u.k!='pond'&&k!='pond')||!u.o.every(i=>f(i)==f(u.o[0])))continue;const v=units.filter(x=>x.k==k)[f(u.o[0])],t=v.c.filter(i=>!cell[i]&&!u.c.includes(i));if(t.length)return{t,why:u.o,v:1,m:`Every open square of ${u.name} (marked yellow) is in ${v.name}. So ${v.name} gets its capybara there, and its other squares are out.`}}
-for(const i of all)if(!cell[i]){const u=open.find(u=>!u.o.includes(i)&&u.o.every(j=>clash(i,j)));if(u)return{t:[i],why:u.o,v:1,m:`Imagine a capybara at ${rc(i)}: it would block every open square of ${u.name} (yellow), leaving it empty. So ✕ it.`}}
-const i=all.find(i=>!cell[i]&&!P.sol.includes(i));return{t:[i],v:1,m:`Advanced step: trying a capybara at ${rc(i)} leads to a dead end a few moves later, so ✕ it.`}}
-$('hint').onclick=()=>{if(over)return;const b=$('b').children;if(pending){const{t,v}=pending;clear();if(v==2)place(t[0]);else{t.forEach(i=>cell[i]=v);hist=[];draw()}return}if(!hints)return;pending=think();hints--;pending.t.forEach(i=>b[i].classList.add('hint'));(pending.why||[]).forEach(i=>b[i].classList.add('why'));$('msg').textContent=pending.m;beep(523,659);draw()};
-$('reset').onclick=()=>{put('n1b',0);start()};$('undo').addEventListener('click',()=>{clear();draw()});
-const btn=(t,f,c='w')=>{const e=document.createElement('button');e.textContent=t;e.className=c;e.onclick=f;$('m').append(e);return e};
-const head=h=>{$('m').innerHTML=h;if(!$('m').open)$('m').showModal()},go=()=>{$('m').close();start()};
-function menu(){head(capy('happy').replace('<svg','<svg width="110"')+'<h2>Capy Doku</h2>');btn(`▶ Play level ${load()}`,()=>{isDaily=false;level=load();go()});btn('🗺️ Levels',()=>levels(wrap()));btn('📅 Daily puzzle',()=>{isDaily=true;go()});btn('❔ How to play',help);const s=btn(sound?'🔊 Sound on':'🔇 Sound off',()=>{sound=!sound;menu()});btn('Close',()=>$('m').close())}
-function levels(w){const s=get('n1s',{});head(`<h3>${W[w]}</h3>`);btn('‹',()=>levels((w+4)%5),'');btn('Menu',menu,'');btn('›',()=>levels((w+1)%5),'');const g=document.createElement('div');g.className='g';for(let l=w*40+1;l<=w*40+40;l++){const e=document.createElement('button');e.innerHTML=l>load()?'🔒':l+'<br>'+'★'.repeat(s[l]||0);e.disabled=l>load();e.onclick=()=>{level=l;isDaily=false;go()};g.append(e)}$('m').append(g)}
-function help(){head('<h3>How to play</h3><p>One capybara in every row, column and colored pond. They never touch, even at corners.</p><p>Tap for ✕, drag for many, double-tap to place a capybara. A wrong one costs a heart.</p><p>A hint first explains, then Apply does it.</p>');btn('Got it',menu)}
-const mb=document.createElement('button');mb.textContent='☰';mb.onclick=menu;document.querySelector('h1').append(' ',mb);
-start();menu();
-
-// calm original background music, made live
-let music=get('hdm',true),mt=null,step=0;
-function note(f,dur,vol,delay=0){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+delay;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+dur*.3);g.gain.linearRampToValueAtTime(0,t+dur);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur)}
-function tick(){const chords=[[131,196,330],[110,165,262],[87,175,220],[98,147,247]],mel=[523,587,659,784,880];if(step%8==0)chords[step/8%4].forEach(f=>note(f,4.6,.025));if(step%2==0&&Math.random()<.6)note(mel[Math.random()*5|0],1.4,.022,Math.random()*.2);step++}
-function playMusic(){clearInterval(mt);mt=null;if(music&&!document.hidden){ac=ac||new AudioContext();ac.resume();mt=setInterval(tick,550)}}
-const nb=document.createElement('button');const label=()=>{nb.textContent=music?'🎵':'🔕';nb.setAttribute('aria-label',music?'Music on':'Music off')};label();
-nb.onclick=()=>{music=!music;put('hdm',music);label();playMusic()};
-document.querySelector('h1').append(' ',nb);
-// browsers allow sound only after a touch
-addEventListener('click',()=>{if(mt===null)playMusic()});
-document.addEventListener('visibilitychange',playMusic);
-
-// small details
-const st=document.createElement('style');st.textContent='#mascot svg,#m svg{animation:bob 2.5s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-5px)}}.fx{position:fixed;pointer-events:none;z-index:9;font-size:22px;animation:fx 1s ease-out forwards}@keyframes fx{to{transform:translate(var(--x),var(--y)) rotate(200deg);opacity:0}}@media(prefers-reduced-motion:reduce){*{animation:none!important}.fx{display:none}}';document.head.append(st);
-function burst(el,n,icons,host){const r=el.getBoundingClientRect();for(let i=0;i<n;i++){const s=document.createElement('span');s.className='fx';s.textContent=icons[i%icons.length];s.style.cssText=`left:${r.left+r.width/2}px;top:${r.top+r.height/2}px;--x:${Math.random()*240-120}px;--y:${Math.random()*240-150}px`;(host||document.body).append(s);setTimeout(()=>s.remove(),1000)}}
-const left=document.createElement('p');left.style.margin='6px';$('b').before(left);
-const d1=draw,p1=place,e1=end;
-draw=()=>{d1();left.textContent=`🦫 ${cell.filter(v=>v==2).length} / ${P.n} soaking`};
-place=i=>{const before=cell[i];p1(i);if(before!=2&&cell[i]==2)burst($('b').children[i],6,['💧','🫧'])};
-end=w=>{e1(w);if(w)setTimeout(()=>burst($('di'),24,['🍊','🌿','✨','💧'],$('d')),450)};
-$('mascot').onclick=()=>{$('msg').textContent=['Capybaras love a warm bath.','Take your time, no rush.','An orange on the head helps you think.'][Math.random()*3|0];burst($('mascot'),4,['🍊'])};
-draw();
-
-// hint panel beside the board on wide screens
-const side=document.createElement('div');side.id='side';$('b').after(side);side.append($('msg'),$('hint'));
-const wide=document.createElement('style');wide.textContent='#hint{font-size:18px;background:#f6dc8a;color:#4a3527}@media(min-width:760px){main{max-width:820px;display:grid;grid-template-columns:minmax(0,460px) 300px;column-gap:24px;justify-content:center;align-content:start}main>*{grid-column:1}main>#side{grid-column:2;grid-row:1/9;align-self:center}#msg{font-size:19px;line-height:1.5;padding:18px}#b{width:min(100%,calc(100vh - 290px));min-width:320px;justify-self:center}}';document.head.append(wide);
-
+// حط بيانات مشروعك هون (الرابط والمفتاح العام فقط، مش السري)
+const URL_ = 'https://vouzypghyulsdlzyzbqf.supabase.co', KEY = 'sb_publishable_oh67rhopsoF-xVQzBvF2wQ_yvbb0Ma_';
+(async()=>{
+const $=id=>document.getElementById(id), say=t=>$('msg').textContent=t;
+let db,uid,code='',room,list=[],typed='',busy=false,timer;
+try{
+  db=supabase.createClient(URL_,KEY);
+  let {data:{session}}=await db.auth.getSession();
+  if(!session){const r=await db.auth.signInAnonymously();if(r.error)throw r.error;session=r.data.session}
+  uid=session.user.id;
+}catch(e){return say('ما قدرنا نتصل. تأكد من الرابط والمفتاح وتفعيل الدخول المجهول.')}
+async function call(f,args){const {data,error}=await db.rpc(f,args);if(error){say(error.message);throw error}return data}
+const seat=()=>room.p0===uid?0:1;
+async function load(){
+  if(!code)return;const c=code;
+  const r=await db.from('rooms').select().eq('code',c).maybeSingle();
+  const g=await db.from('guesses').select().eq('code',c).order('id',{ascending:false});
+  if(c!==code||r.error||g.error||!r.data)return;
+  room=r.data;list=g.data;draw();
+}
+async function loop(){await load();if(code)timer=setTimeout(loop,2000)}
+function open(c){code=c;localStorage.setItem('room',c);history.replaceState(null,'','?r='+c);$('lobby').hidden=true;clearTimeout(timer);loop()}
+function home(){code='';room=null;list=[];typed='';clearTimeout(timer);localStorage.removeItem('room');history.replaceState(null,'',location.pathname);
+  for(const i of ['play','again','share'])$(i).hidden=true;
+  $('log').replaceChildren();$('mine').textContent='';$('lobby').hidden=false;say('العب مع صاحبك، كل واحد من جواله')}
+async function join(c){try{await call('join_room',{c});open(c)}catch(e){$('lobby').hidden=false}}
+$('create').onclick=async()=>{$('create').disabled=true;try{open(await call('create_room'))}catch(e){}$('create').disabled=false};
+$('join').onclick=()=>join($('code').value.trim());
+$('again').onclick=home;
+$('share').onclick=async()=>{try{if(navigator.share)await navigator.share({url:location.href});else{await navigator.clipboard.writeText(location.href);say('انتسخ الرابط')}}catch(e){}};
+for(const k of [1,2,3,4,5,6,7,8,9,'مسح',0]){const b=document.createElement('button');b.textContent=k;
+  b.onclick=()=>{if(k==='مسح')typed=typed.slice(0,-1);else if(typed.length<4)typed+=k;draw()};$('pad').append(b)}
+const secretSet=()=>seat()?room.r1:room.r0;
+const repeated=()=>new Set(typed).size<typed.length;
+$('send').onclick=async()=>{if(busy)return;busy=true;const v=typed;
+  try{if(secretSet())await call('make_guess',{c:code,g:v});else{await call('set_secret',{c:code,s:v});localStorage.setItem('s'+code,v)}typed='';await load()}catch(e){}
+  busy=false};
+function draw(){
+  if(!room)return;
+  const me=seat(),set=secretSet(),both=room.r0&&room.r1,over=room.winner!==null,turn=both&&!over&&room.turn===me;
+  say(over?(room.winner===me?'قفطك أبو علي! إنت قفطته':'قفطك أبو علي! صاحبك عرف رقمك'):!room.p1?'رمز الغرفة: '+code:!set?(repeated()?'رقمك السري بدون تكرار':'اختر رقمك السري'):!both?'ننتظر صاحبك':turn?'دورك، خمّن':'دور صاحبك');
+  $('share').hidden=!!room.p1;
+  $('play').hidden=over||!room.p1||(set&&!turn);
+  $('send').textContent=set?'خمّن':'ثبّت رقمي';
+  $('send').disabled=typed.length<4||(!set&&repeated());
+  $('slots').replaceChildren(...[0,1,2,3].map(i=>{const s=document.createElement('span');s.textContent=typed[i]||'';return s}));
+  const s=localStorage.getItem('s'+code);$('mine').textContent=s?'رقمك السري: '+s:'';
+  $('log').replaceChildren(...list.map(x=>{const li=document.createElement('li');
+    for(const [t,c] of [[x.seat===me?'أنت':'صاحبك'],[x.guess],['بمكانه '+x.a,'ok'],['مكان غلط '+x.b,'mv']]){const e=document.createElement('span');e.textContent=t;if(c)e.className=c;li.append(e)}
+    return li}));
+  $('again').hidden=!over;
+}
+const q=new URLSearchParams(location.search).get('r')||localStorage.getItem('room');
+if(q)join(q);else home();
+})();
 </script>
-</body></html>
+</body>
+</html>
