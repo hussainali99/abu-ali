@@ -29,6 +29,12 @@ body.turn .box.status{background:var(--acc);color:var(--on)}
 ul{list-style:none;padding:0}
 li{background:var(--card);border-radius:14px;padding:8px 12px;margin-top:8px;display:flex;justify-content:space-between;gap:6px;font-size:.92rem}
 li b{direction:ltr;letter-spacing:.15em}.ok{color:var(--ok)}.mv{color:var(--amb)}
+.digits{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;direction:ltr}
+.digits button{min-height:44px;border:2px solid var(--acc)}
+.digits .no{opacity:.35;text-decoration:line-through;border-color:transparent}
+.digits .yes{background:var(--ok);color:var(--bg);border-color:var(--ok)}
+textarea{width:100%;margin-top:8px;border:0;border-radius:14px;padding:10px;background:var(--bg);color:var(--ink);font:inherit;-webkit-user-select:text;user-select:text}
+header{flex-wrap:nowrap}header button{flex:1;padding:0 4px;font-size:.8rem}
 </style>
 </head>
 <body>
@@ -48,6 +54,10 @@ li b{direction:ltr;letter-spacing:.15em}.ok{color:var(--ok)}.mv{color:var(--amb)
 <button class="main" id="share" hidden>أرسل الرابط لصاحبك</button>
 <p id="mine"></p>
 <div id="play" hidden><div class="slots" id="slots"></div><div class="pad" id="pad"></div></div>
+<div class="box" id="notes" hidden>دفترك (ما بيشوفه غيرك)
+<p style="font-size:.8rem;font-weight:400;margin:4px 0 8px">كبسة: مشطوب، كبستين: موجود، تلاتة: عادي</p>
+<div class="digits" id="digits"></div>
+<textarea id="free" rows="3" placeholder="اكتب اللي بدك ياه…"></textarea></div>
 <ul id="log"></ul>
 <button class="main" id="again" hidden>لعبة جديدة</button>
 </main>
@@ -92,14 +102,26 @@ async function load(){
 }
 async function loop(){await load();if(code)timer=setTimeout(loop,2000)}
 function open(c){code=c;localStorage.setItem('room',c);history.replaceState(null,'','?r='+c);$('lobby').hidden=true;clearTimeout(timer);loop()}
-function home(){code='';last='';document.body.classList.remove('turn');seen=-1;won=false;room=null;list=[];typed='';clearTimeout(timer);localStorage.removeItem('room');history.replaceState(null,'',location.pathname);
-  for(const i of ['play','again','share','exit','room'])$(i).hidden=true;
+function home(){code='';noted='';last='';document.body.classList.remove('turn');seen=-1;won=false;room=null;list=[];typed='';clearTimeout(timer);localStorage.removeItem('room');history.replaceState(null,'',location.pathname);
+  for(const i of ['play','again','share','exit','room','notes'])$(i).hidden=true;
   $('log').replaceChildren();$('mine').textContent='';$('lobby').hidden=false;say('العب مع صاحبك، كل واحد من جواله')}
 async function join(c){try{await call('join_room',{c});open(c)}catch(e){$('lobby').hidden=false}}
 $('create').onclick=async()=>{$('create').disabled=true;try{open(await call('create_room'))}catch(e){}$('create').disabled=false};
 $('join').onclick=()=>join($('code').value.trim());
 $('again').onclick=home;
 $('share').onclick=async()=>{try{if(navigator.share)await navigator.share({url:location.href});else{await navigator.clipboard.writeText(location.href);say('انتسخ الرابط')}}catch(e){}};
+// دفتر الملاحظات: محفوظ لكل غرفة
+let marks={},noted='';
+const saveNotes=()=>localStorage.setItem('n'+code,JSON.stringify({marks,free:$('free').value}));
+const paint=()=>[...$('digits').children].forEach((x,d)=>x.className=['','no','yes'][marks[d]||0]);
+for(let d=0;d<10;d++){const x=document.createElement('button');x.textContent=d;x.onclick=()=>{marks[d]=((marks[d]||0)+1)%3;saveNotes();paint()};$('digits').append(x)}
+$('free').oninput=saveNotes;
+function notes(){
+  if(noted!==code){noted=code;let n={};try{n=JSON.parse(localStorage.getItem('n'+code))||{}}catch(e){}marks=n.marks||{};$('free').value=n.free||''}
+  // ذكاء: تخمين ما فيه ولا رقم صح = بنشطب أرقامه لحاله
+  for(const x of list)if(x.seat===seat()&&x.a+x.b===0)for(const d of x.guess)marks[d]=1;
+  paint();
+}
 $('exit').onclick=()=>{if(confirm('بدك تطلع من الغرفة؟'))home()};
 for(const k of [1,2,3,4,5,6,7,8,9,'⌫',0,'✓']){const x=document.createElement('button');x.textContent=k;x.id='k'+k;
   if(k==='✓')x.className='go';
@@ -121,6 +143,8 @@ function draw(){
   $('play').hidden=over||!room.p1||(set&&!turn);
   send.textContent=set?'خمّن':'ثبّت';send.disabled=busy||typed.length<4||(!set&&repeated());
   $('slots').replaceChildren(...[0,1,2,3].map(i=>{const e=document.createElement('span');e.textContent=typed[i]||'';return e}));
+  $('notes').hidden=!both;if(both)notes();
+  for(let d=0;d<10;d++)$('k'+d).disabled=!set&&typed.includes(d);
   const mine=localStorage.getItem('s'+code);$('mine').textContent=mine?'رقمك السري: '+mine:'';
   const key=code+':'+list.length;
   if(key!==last){last=key;$('log').replaceChildren(...list.map(x=>{const li=document.createElement('li');
