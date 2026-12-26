@@ -46,6 +46,7 @@ header{flex-wrap:nowrap}header button{flex:1;padding:0 4px;font-size:.8rem}
 <div class="box" id="rules" hidden>كل واحد يختار رقم سري من 4 خانات بدون تكرار، وبتخمنوا بالدور. بعد كل تخمين بتعرف كم رقم صح وكم منهم بمكانه. أول من يجيب الأربعة بأماكنها بيفوز.</div>
 <div class="box status" id="msg">جاري الاتصال…</div>
 <div id="lobby" hidden>
+<button class="main" id="solo">🤖 العب لحالك (تجربة)</button>
 <button class="main" id="create">أنشئ غرفة جديدة</button>
 <input id="code" inputmode="numeric" maxlength="6" placeholder="رمز غرفة صاحبك">
 <button class="main" id="join">ادخل الغرفة</button>
@@ -91,10 +92,13 @@ try{
   if(!session){const r=await db.auth.signInAnonymously();if(r.error)throw r.error;session=r.data.session}
   uid=session.user.id;
 }catch(e){return say('ما قدرنا نتصل. تأكد من الرابط والمفتاح وتفعيل الدخول المجهول.')}
-async function call(f,args){const {data,error}=await db.rpc(f,args);if(error){say(error.message);throw error}return data}
+let hidden='';
+async function call(f,args){
+  if(code==='solo'){const g=args.g,a=[...g].filter((d,i)=>hidden[i]===d).length;
+    list.unshift({seat:0,guess:g,a,b:[...hidden].filter(d=>g.includes(d)).length-a});if(a===4)room.winner=0;return}const {data,error}=await db.rpc(f,args);if(error){say(error.message);throw error}return data}
 const seat=()=>room.p0===uid?0:1;
 async function load(){
-  if(!code)return;const c=code;
+  if(!code)return;if(code==='solo')return draw();const c=code;
   const r=await db.from('rooms').select().eq('code',c).maybeSingle();
   const g=await db.from('guesses').select().eq('code',c).order('id',{ascending:false});
   if(c!==code||r.error||g.error||!r.data)return;
@@ -122,6 +126,10 @@ function notes(){
   for(const x of list)if(x.seat===seat()&&x.a+x.b===0)for(const d of x.guess)marks[d]=1;
   paint();
 }
+$('solo').onclick=()=>{clearTimeout(timer);code='solo';list=[];typed='';last='';noted='';seen=-1;won=false;
+  localStorage.removeItem('nsolo');localStorage.removeItem('ssolo');
+  hidden=[0,1,2,3,4,5,6,7,8,9].sort(()=>Math.random()-.5).slice(0,4).join('');
+  room={p0:uid,p1:'bot',r0:true,r1:true,turn:0,winner:null};$('lobby').hidden=true;draw()};
 $('exit').onclick=()=>{if(confirm('بدك تطلع من الغرفة؟'))home()};
 for(const k of [1,2,3,4,5,6,7,8,9,'⌫',0,'✓']){const x=document.createElement('button');x.textContent=k;x.id='k'+k;
   if(k==='✓')x.className='go';
@@ -138,6 +146,7 @@ function draw(){
   const me=seat(),set=secretSet(),both=room.r0&&room.r1,over=room.winner!==null,turn=both&&!over&&room.turn===me;
   $('room').hidden=!!room.p1;$('num').textContent=code;
   say(over?(room.winner===me?'🎉 قفطك أبو علي! إنت قفطته':'قفطك أبو علي! صاحبك عرف رقمك'):!room.p1?'ننتظر صاحبك يدخل…':!set?(repeated()?'رقمك السري بدون تكرار':'اختار رقمك السري'):!both?'ننتظر صاحبك يختار رقمه':turn?'دورك، خمّن':'دور صاحبك…');
+  if(code==='solo')say(over?'🎉 قفطك أبو علي! جبت الرقم بعدد محاولات: '+list.length:'خمّن رقم الكمبيوتر');
   document.body.classList.toggle('turn',turn);
   $('exit').hidden=false;$('share').hidden=!!room.p1;$('again').hidden=!over;
   $('play').hidden=over||!room.p1||(set&&!turn);
