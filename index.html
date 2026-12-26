@@ -44,6 +44,7 @@ li b{direction:ltr;letter-spacing:.15em}.ok{color:var(--ok)}.mv{color:var(--amb)
 <input id="code" inputmode="numeric" maxlength="6" placeholder="رمز غرفة صاحبك">
 <button class="main" id="join">ادخل الغرفة</button>
 </div>
+<div class="box" id="room" hidden>رمز الغرفة<div id="num" style="font-size:2.6rem;letter-spacing:.2em;direction:ltr"></div></div>
 <button class="main" id="share" hidden>أرسل الرابط لصاحبك</button>
 <p id="mine"></p>
 <div id="play" hidden><div class="slots" id="slots"></div><div class="pad" id="pad"></div></div>
@@ -92,7 +93,7 @@ async function load(){
 async function loop(){await load();if(code)timer=setTimeout(loop,2000)}
 function open(c){code=c;localStorage.setItem('room',c);history.replaceState(null,'','?r='+c);$('lobby').hidden=true;clearTimeout(timer);loop()}
 function home(){code='';last='';document.body.classList.remove('turn');seen=-1;won=false;room=null;list=[];typed='';clearTimeout(timer);localStorage.removeItem('room');history.replaceState(null,'',location.pathname);
-  for(const i of ['play','again','share','exit'])$(i).hidden=true;
+  for(const i of ['play','again','share','exit','room'])$(i).hidden=true;
   $('log').replaceChildren();$('mine').textContent='';$('lobby').hidden=false;say('العب مع صاحبك، كل واحد من جواله')}
 async function join(c){try{await call('join_room',{c});open(c)}catch(e){$('lobby').hidden=false}}
 $('create').onclick=async()=>{$('create').disabled=true;try{open(await call('create_room'))}catch(e){}$('create').disabled=false};
@@ -113,10 +114,11 @@ send.onclick=async()=>{if(busy)return;busy=true;send.disabled=true;const v=typed
 function draw(){
   if(!room)return;
   const me=seat(),set=secretSet(),both=room.r0&&room.r1,over=room.winner!==null,turn=both&&!over&&room.turn===me;
-  say(over?(room.winner===me?'🎉 قفطك أبو علي! إنت قفطته':'قفطك أبو علي! صاحبك عرف رقمك'):!set?(repeated()?'رقمك السري بدون تكرار':'اختار رقمك السري'):!room.p1?'ننتظر صاحبك يدخل. رمز الغرفة: '+code:!both?'ننتظر صاحبك يختار رقمه':turn?'دورك، خمّن':'دور صاحبك…');
+  $('room').hidden=!!room.p1;$('num').textContent=code;
+  say(over?(room.winner===me?'🎉 قفطك أبو علي! إنت قفطته':'قفطك أبو علي! صاحبك عرف رقمك'):!room.p1?'ننتظر صاحبك يدخل…':!set?(repeated()?'رقمك السري بدون تكرار':'اختار رقمك السري'):!both?'ننتظر صاحبك يختار رقمه':turn?'دورك، خمّن':'دور صاحبك…');
   document.body.classList.toggle('turn',turn);
   $('exit').hidden=false;$('share').hidden=!!room.p1;$('again').hidden=!over;
-  $('play').hidden=over||(set&&!turn);
+  $('play').hidden=over||!room.p1||(set&&!turn);
   send.textContent=set?'خمّن':'ثبّت';send.disabled=busy||typed.length<4||(!set&&repeated());
   $('slots').replaceChildren(...[0,1,2,3].map(i=>{const e=document.createElement('span');e.textContent=typed[i]||'';return e}));
   const mine=localStorage.getItem('s'+code);$('mine').textContent=mine?'رقمك السري: '+mine:'';
