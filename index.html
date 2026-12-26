@@ -22,13 +22,40 @@ input{width:100%;text-align:center;margin-top:16px}
 ul{list-style:none;padding:0}
 li{background:var(--card);border-radius:14px;padding:8px 14px;margin-top:8px;display:flex;justify-content:space-between;gap:8px}
 .ok{color:var(--acc)}.mv{color:var(--amb)}
+body{background:linear-gradient(160deg,var(--bg),color-mix(in srgb,var(--acc) 22%,var(--bg))) fixed;min-height:100vh}
+h1{font-size:2.4rem;margin:0;color:var(--acc)}
+#msg{font-weight:600}
+button{box-shadow:0 3px 0 #0002;transition:transform .08s;cursor:pointer}
+button:active{transform:scale(.93)}
+.pad button{min-height:48px;font-size:1.3rem}
+.slots span{border:2px solid var(--acc)}
+.slots span:not(:empty){animation:pop .2s}
+li{flex-wrap:wrap;animation:pop .3s}li span:nth-child(2){direction:ltr;font-weight:600;letter-spacing:.2em}
+#snd{position:fixed;top:12px;left:12px;min-height:44px;padding:0 12px}
+.cf{position:fixed;top:-12px;width:9px;height:14px;animation:fall 2.8s linear forwards;pointer-events:none}
+@keyframes pop{from{transform:scale(.6)}}@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.cf{display:none}}
+:root{--acc:#6d4aff;--bg:#f4f1ff;--ink:#231a45;--amb:#a35400;--ok:#0a7a4b}
+@media(prefers-color-scheme:dark){:root{--bg:#151030;--card:#241c48;--ink:#eeeaff;--acc:#a993ff;--on:#160f33;--amb:#ffc266;--ok:#5fe0a5}}
+body{background:radial-gradient(circle at 15% 0,#ff7ac633,transparent 45%),radial-gradient(circle at 100% 40%,#3ad6ff33,transparent 45%),var(--bg) fixed}
+h1{font-size:3rem;color:var(--acc);text-shadow:0 4px 0 #ff7ac655}
+.main{background:linear-gradient(135deg,var(--acc),#d9489b);color:#fff;border-radius:18px}
+button{box-shadow:0 4px 0 #6d4aff33}
+#msg{background:var(--card);border-radius:99px;padding:8px 16px;display:inline-block}
+body.turn #msg{animation:glow 1.2s ease-in-out infinite alternate}
+.slots span{box-shadow:0 5px 0 #6d4aff33}
+.ok{color:var(--ok);font-weight:600}.mv{font-weight:600}
+li{border-inline-start:6px solid var(--acc)}
+@keyframes glow{to{box-shadow:0 0 18px var(--acc);transform:scale(1.04)}}
 </style>
 </head>
 <body>
+<button id="snd">🔇 موسيقى</button>
 <main>
 <h1>أبو علي</h1>
 <p id="msg">جاري الاتصال…</p>
 <div id="lobby" hidden>
+<p>اختار رقم سري من 4 خانات، وخمّن رقم صاحبك قبل ما يخمّن رقمك.</p>
 <button class="main" id="create">أنشئ غرفة</button>
 <input id="code" inputmode="numeric" maxlength="6" placeholder="رمز غرفة صاحبك">
 <button class="main" id="join">ادخل</button>
@@ -48,6 +75,20 @@ const URL_ = 'https://vouzypghyulsdlzyzbqf.supabase.co', KEY = 'sb_publishable_o
 (async()=>{
 const $=id=>document.getElementById(id), say=t=>$('msg').textContent=t;
 let db,uid,code='',room,list=[],typed='',busy=false,timer;
+// صوت مولّد من المتصفح، بدون ملفات
+let ac,music,step=0,seen=-1,won=false;
+function tone(f,d=.12,v=.08,t=0){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+t;
+  o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+d)}
+const wake=()=>{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()};
+addEventListener('pointerdown',wake,{once:true});
+$('snd').onclick=()=>{wake();if(music){clearInterval(music);music=0}else{// لحن على 4 أكوردات: باس + نغمة + إيقاع
+const ch=[[262,330,392],[220,262,330],[175,220,262],[196,247,294]],pat=[0,1,2,1,2,1,0,2];
+    music=setInterval(()=>{const c=ch[(step>>3)%4],i=step%8;
+      tone(c[pat[i]]*2,.22,.035);if(i%4===0)tone(c[0]/2,.7,.07);if(i%2===1)tone(2400,.02,.008);
+      if(i===0)c.forEach(f=>tone(f,1.6,.015));step++},240)}
+  $('snd').textContent=music?'🔊 موسيقى':'🔇 موسيقى'};
+function party(){[523,659,784,1047].forEach((f,i)=>tone(f,.3,.12,i*.15));
+  for(let i=0;i<60;i++){const c=document.createElement('i');c.className='cf';c.style.left=Math.random()*100+'%';c.style.background=`hsl(${Math.random()*360} 80% 55%)`;c.style.animationDelay=Math.random()+'s';document.body.append(c);setTimeout(()=>c.remove(),4000)}}
 try{
   db=supabase.createClient(URL_,KEY);
   let {data:{session}}=await db.auth.getSession();
@@ -65,7 +106,7 @@ async function load(){
 }
 async function loop(){await load();if(code)timer=setTimeout(loop,2000)}
 function open(c){code=c;localStorage.setItem('room',c);history.replaceState(null,'','?r='+c);$('lobby').hidden=true;clearTimeout(timer);loop()}
-function home(){code='';room=null;list=[];typed='';clearTimeout(timer);localStorage.removeItem('room');history.replaceState(null,'',location.pathname);
+function home(){code='';document.body.classList.remove('turn');seen=-1;won=false;room=null;list=[];typed='';clearTimeout(timer);localStorage.removeItem('room');history.replaceState(null,'',location.pathname);
   for(const i of ['play','again','share'])$(i).hidden=true;
   $('log').replaceChildren();$('mine').textContent='';$('lobby').hidden=false;say('العب مع صاحبك، كل واحد من جواله')}
 async function join(c){try{await call('join_room',{c});open(c)}catch(e){$('lobby').hidden=false}}
@@ -74,7 +115,7 @@ $('join').onclick=()=>join($('code').value.trim());
 $('again').onclick=home;
 $('share').onclick=async()=>{try{if(navigator.share)await navigator.share({url:location.href});else{await navigator.clipboard.writeText(location.href);say('انتسخ الرابط')}}catch(e){}};
 for(const k of [1,2,3,4,5,6,7,8,9,'مسح',0]){const b=document.createElement('button');b.textContent=k;
-  b.onclick=()=>{if(k==='مسح')typed=typed.slice(0,-1);else if(typed.length<4)typed+=k;draw()};$('pad').append(b)}
+  b.onclick=()=>{wake();tone(440+Number(k||0)*40,.07);if(k==='مسح')typed=typed.slice(0,-1);else if(typed.length<4)typed+=k;draw()};$('pad').append(b)}
 const secretSet=()=>seat()?room.r1:room.r0;
 const repeated=()=>new Set(typed).size<typed.length;
 $('send').onclick=async()=>{if(busy)return;busy=true;const v=typed;
@@ -91,9 +132,12 @@ function draw(){
   $('slots').replaceChildren(...[0,1,2,3].map(i=>{const s=document.createElement('span');s.textContent=typed[i]||'';return s}));
   const s=localStorage.getItem('s'+code);$('mine').textContent=s?'رقمك السري: '+s:'';
   $('log').replaceChildren(...list.map(x=>{const li=document.createElement('li');
-    for(const [t,c] of [[x.seat===me?'أنت':'صاحبك'],[x.guess],['بمكانه '+x.a,'ok'],['مكان غلط '+x.b,'mv']]){const e=document.createElement('span');e.textContent=t;if(c)e.className=c;li.append(e)}
+    for(const [t,c] of [[x.seat===me?'أنت':'صاحبك'],[x.guess],['أرقام صح: '+(x.a+x.b),'mv'],['بمكانها: '+x.a,'ok']]){const e=document.createElement('span');e.textContent=t;if(c)e.className=c;li.append(e)}
     return li}));
-  $('again').hidden=!over;
+  $('again').hidden=!over;document.body.classList.toggle('turn',turn);
+  if(seen>=0&&list.length>seen){tone(660,.15);tone(880,.2,.08,.12);navigator.vibrate?.(60)}
+  seen=list.length;
+  if(over&&!won){won=true;if(room.winner===me)party();else tone(196,.6,.12)}
 }
 const q=new URLSearchParams(location.search).get('r')||localStorage.getItem('room');
 if(q)join(q);else home();
