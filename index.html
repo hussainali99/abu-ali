@@ -6,66 +6,48 @@
 <title>أبو علي</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:#eef3f1;--card:#fff;--ink:#1c2b2a;--acc:#1f7a6c;--on:#fff;--amb:#8a5a00}
-@media(prefers-color-scheme:dark){:root{--bg:#14201f;--card:#1e2e2c;--ink:#e7efed;--acc:#5cc2b0;--on:#0f1c1a;--amb:#f0bd5a}}
-*{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif}
-main{max-width:26rem;margin:auto;padding:20px 16px;text-align:center}
-button,input{font:inherit;border:0;border-radius:14px;min-height:52px;color:var(--ink);background:var(--card)}
-button:disabled{opacity:.4}
+:root{color-scheme:light dark;--bg:#f4f1ff;--card:#fff;--ink:#231a45;--acc:#6d4aff;--on:#fff;--amb:#a35400;--ok:#0a7a4b}
+@media(prefers-color-scheme:dark){:root{--bg:#151030;--card:#251e4a;--ink:#eeeaff;--acc:#a993ff;--on:#160f33;--amb:#ffc266;--ok:#5fe0a5}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "IBM Plex Sans Arabic",system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+main{max-width:26rem;margin:auto;padding:10px 14px 24px;text-align:center}
+header{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+h1{margin:8px 0;font-size:2.2rem;color:var(--acc)}
+button,input{font:inherit;border:0;border-radius:14px;min-height:50px;color:var(--ink);background:var(--card);touch-action:manipulation}
+button{cursor:pointer}button:active{filter:brightness(.85)}button:disabled{opacity:.35}
+button:focus-visible{outline:3px solid var(--acc)}
+header button{min-height:42px;padding:0 12px;font-size:.9rem}
 .main{background:var(--acc);color:var(--on);font-weight:600;width:100%;margin-top:10px}
-input{width:100%;text-align:center;margin-top:16px}
+input{width:100%;text-align:center;margin-top:14px;-webkit-user-select:text;user-select:text}
+.box{background:var(--card);border-radius:14px;padding:10px;margin:8px 0;font-weight:600}
+body.turn .box.status{background:var(--acc);color:var(--on)}
 .slots,.pad{display:grid;gap:8px;direction:ltr}
-.slots{grid-template-columns:repeat(4,1fr);margin:14px 0}
-.slots span{background:var(--card);border-radius:14px;font-size:2rem;min-height:64px;display:grid;place-content:center}
-.pad{grid-template-columns:repeat(3,1fr)}
+.slots{grid-template-columns:repeat(4,1fr);margin:10px 0}
+.slots span{border:2px solid var(--acc);border-radius:14px;font-size:1.8rem;min-height:56px;display:grid;place-content:center}
+.pad{grid-template-columns:repeat(3,1fr)}.pad button{font-size:1.35rem}
+.pad .go{background:var(--acc);color:var(--on);font-size:1.05rem;font-weight:600}
 ul{list-style:none;padding:0}
-li{background:var(--card);border-radius:14px;padding:8px 14px;margin-top:8px;display:flex;justify-content:space-between;gap:8px}
-.ok{color:var(--acc)}.mv{color:var(--amb)}
-body{background:linear-gradient(160deg,var(--bg),color-mix(in srgb,var(--acc) 22%,var(--bg))) fixed;min-height:100vh}
-h1{font-size:2.4rem;margin:0;color:var(--acc)}
-#msg{font-weight:600}
-button{box-shadow:0 3px 0 #0002;transition:transform .08s;cursor:pointer}
-button:active{transform:scale(.93)}
-.pad button{min-height:48px;font-size:1.3rem}
-.slots span{border:2px solid var(--acc)}
-.slots span:not(:empty){animation:pop .2s}
-li{flex-wrap:wrap;animation:pop .3s}li span:nth-child(2){direction:ltr;font-weight:600;letter-spacing:.2em}
-#snd{position:fixed;top:12px;left:12px;min-height:44px;padding:0 12px}
-.cf{position:fixed;top:-12px;width:9px;height:14px;animation:fall 2.8s linear forwards;pointer-events:none}
-@keyframes pop{from{transform:scale(.6)}}@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.cf{display:none}}
-:root{--acc:#6d4aff;--bg:#f4f1ff;--ink:#231a45;--amb:#a35400;--ok:#0a7a4b}
-@media(prefers-color-scheme:dark){:root{--bg:#151030;--card:#241c48;--ink:#eeeaff;--acc:#a993ff;--on:#160f33;--amb:#ffc266;--ok:#5fe0a5}}
-body{background:radial-gradient(circle at 15% 0,#ff7ac633,transparent 45%),radial-gradient(circle at 100% 40%,#3ad6ff33,transparent 45%),var(--bg) fixed}
-h1{font-size:3rem;color:var(--acc);text-shadow:0 4px 0 #ff7ac655}
-.main{background:linear-gradient(135deg,var(--acc),#d9489b);color:#fff;border-radius:18px}
-button{box-shadow:0 4px 0 #6d4aff33}
-#msg{background:var(--card);border-radius:99px;padding:8px 16px;display:inline-block}
-body.turn #msg{animation:glow 1.2s ease-in-out infinite alternate}
-.slots span{box-shadow:0 5px 0 #6d4aff33}
-.ok{color:var(--ok);font-weight:600}.mv{font-weight:600}
-li{border-inline-start:6px solid var(--acc)}
-@keyframes glow{to{box-shadow:0 0 18px var(--acc);transform:scale(1.04)}}
+li{background:var(--card);border-radius:14px;padding:8px 12px;margin-top:8px;display:flex;justify-content:space-between;gap:6px;font-size:.92rem}
+li b{direction:ltr;letter-spacing:.15em}.ok{color:var(--ok)}.mv{color:var(--amb)}
 </style>
 </head>
 <body>
-<button id="snd">🔇 موسيقى</button>
 <main>
+<header>
+<button id="snd">🔇 موسيقى</button><button id="fx">🔔 أصوات</button><button id="help">❓ كيف ألعب</button><button id="exit" hidden>🚪 خروج</button>
+</header>
 <h1>أبو علي</h1>
-<p id="msg">جاري الاتصال…</p>
+<div class="box" id="rules" hidden>كل واحد يختار رقم سري من 4 خانات بدون تكرار، وبتخمنوا بالدور. بعد كل تخمين بتعرف كم رقم صح وكم منهم بمكانه. أول من يجيب الأربعة بأماكنها بيفوز.</div>
+<div class="box status" id="msg">جاري الاتصال…</div>
 <div id="lobby" hidden>
-<p>اختار رقم سري من 4 خانات، وخمّن رقم صاحبك قبل ما يخمّن رقمك.</p>
-<button class="main" id="create">أنشئ غرفة</button>
+<button class="main" id="create">أنشئ غرفة جديدة</button>
 <input id="code" inputmode="numeric" maxlength="6" placeholder="رمز غرفة صاحبك">
-<button class="main" id="join">ادخل</button>
+<button class="main" id="join">ادخل الغرفة</button>
 </div>
 <button class="main" id="share" hidden>أرسل الرابط لصاحبك</button>
-<div id="play" hidden>
-<div class="slots" id="slots"></div><div class="pad" id="pad"></div>
-<button class="main" id="send"></button>
-</div>
-<p id="mine"></p><ul id="log"></ul>
+<p id="mine"></p>
+<div id="play" hidden><div class="slots" id="slots"></div><div class="pad" id="pad"></div></div>
+<ul id="log"></ul>
 <button class="main" id="again" hidden>لعبة جديدة</button>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -87,8 +69,11 @@ const ch=[[262,330,392],[220,262,330],[175,220,262],[196,247,294]],pat=[0,1,2,1,
       tone(c[pat[i]]*2,.22,.035);if(i%4===0)tone(c[0]/2,.7,.07);if(i%2===1)tone(2400,.02,.008);
       if(i===0)c.forEach(f=>tone(f,1.6,.015));step++},240)}
   $('snd').textContent=music?'🔊 موسيقى':'🔇 موسيقى'};
-function party(){[523,659,784,1047].forEach((f,i)=>tone(f,.3,.12,i*.15));
-  for(let i=0;i<60;i++){const c=document.createElement('i');c.className='cf';c.style.left=Math.random()*100+'%';c.style.background=`hsl(${Math.random()*360} 80% 55%)`;c.style.animationDelay=Math.random()+'s';document.body.append(c);setTimeout(()=>c.remove(),4000)}}
+let fx=true,last='';
+const beep=(f,d,v,t)=>{if(fx)tone(f,d,v,t)};
+const party=()=>[523,659,784,1047].forEach((f,i)=>beep(f,.3,.12,i*.15));
+$('fx').onclick=()=>{fx=!fx;$('fx').textContent=fx?'🔔 أصوات':'🔕 أصوات'};
+$('help').onclick=()=>$('rules').hidden=!$('rules').hidden;
 try{
   db=supabase.createClient(URL_,KEY);
   let {data:{session}}=await db.auth.getSession();
@@ -106,38 +91,42 @@ async function load(){
 }
 async function loop(){await load();if(code)timer=setTimeout(loop,2000)}
 function open(c){code=c;localStorage.setItem('room',c);history.replaceState(null,'','?r='+c);$('lobby').hidden=true;clearTimeout(timer);loop()}
-function home(){code='';document.body.classList.remove('turn');seen=-1;won=false;room=null;list=[];typed='';clearTimeout(timer);localStorage.removeItem('room');history.replaceState(null,'',location.pathname);
-  for(const i of ['play','again','share'])$(i).hidden=true;
+function home(){code='';last='';document.body.classList.remove('turn');seen=-1;won=false;room=null;list=[];typed='';clearTimeout(timer);localStorage.removeItem('room');history.replaceState(null,'',location.pathname);
+  for(const i of ['play','again','share','exit'])$(i).hidden=true;
   $('log').replaceChildren();$('mine').textContent='';$('lobby').hidden=false;say('العب مع صاحبك، كل واحد من جواله')}
 async function join(c){try{await call('join_room',{c});open(c)}catch(e){$('lobby').hidden=false}}
 $('create').onclick=async()=>{$('create').disabled=true;try{open(await call('create_room'))}catch(e){}$('create').disabled=false};
 $('join').onclick=()=>join($('code').value.trim());
 $('again').onclick=home;
 $('share').onclick=async()=>{try{if(navigator.share)await navigator.share({url:location.href});else{await navigator.clipboard.writeText(location.href);say('انتسخ الرابط')}}catch(e){}};
-for(const k of [1,2,3,4,5,6,7,8,9,'مسح',0]){const b=document.createElement('button');b.textContent=k;
-  b.onclick=()=>{wake();tone(440+Number(k||0)*40,.07);if(k==='مسح')typed=typed.slice(0,-1);else if(typed.length<4)typed+=k;draw()};$('pad').append(b)}
+$('exit').onclick=()=>{if(confirm('بدك تطلع من الغرفة؟'))home()};
+for(const k of [1,2,3,4,5,6,7,8,9,'⌫',0,'✓']){const x=document.createElement('button');x.textContent=k;x.id='k'+k;
+  if(k==='✓')x.className='go';
+  else x.onclick=()=>{wake();if(k==='⌫')typed=typed.slice(0,-1);else if(typed.length<4)typed+=k;beep(k==='⌫'?300:440+k*40,.06);draw()};
+  $('pad').append(x)}
+const send=$('k✓');
 const secretSet=()=>seat()?room.r1:room.r0;
 const repeated=()=>new Set(typed).size<typed.length;
-$('send').onclick=async()=>{if(busy)return;busy=true;const v=typed;
+send.onclick=async()=>{if(busy)return;busy=true;send.disabled=true;const v=typed;
   try{if(secretSet())await call('make_guess',{c:code,g:v});else{await call('set_secret',{c:code,s:v});localStorage.setItem('s'+code,v)}typed='';await load()}catch(e){}
-  busy=false};
+  busy=false;draw()};
 function draw(){
   if(!room)return;
   const me=seat(),set=secretSet(),both=room.r0&&room.r1,over=room.winner!==null,turn=both&&!over&&room.turn===me;
-  say(over?(room.winner===me?'قفطك أبو علي! إنت قفطته':'قفطك أبو علي! صاحبك عرف رقمك'):!room.p1?'رمز الغرفة: '+code:!set?(repeated()?'رقمك السري بدون تكرار':'اختر رقمك السري'):!both?'ننتظر صاحبك':turn?'دورك، خمّن':'دور صاحبك');
-  $('share').hidden=!!room.p1;
-  $('play').hidden=over||!room.p1||(set&&!turn);
-  $('send').textContent=set?'خمّن':'ثبّت رقمي';
-  $('send').disabled=typed.length<4||(!set&&repeated());
-  $('slots').replaceChildren(...[0,1,2,3].map(i=>{const s=document.createElement('span');s.textContent=typed[i]||'';return s}));
-  const s=localStorage.getItem('s'+code);$('mine').textContent=s?'رقمك السري: '+s:'';
-  $('log').replaceChildren(...list.map(x=>{const li=document.createElement('li');
-    for(const [t,c] of [[x.seat===me?'أنت':'صاحبك'],[x.guess],['أرقام صح: '+(x.a+x.b),'mv'],['بمكانها: '+x.a,'ok']]){const e=document.createElement('span');e.textContent=t;if(c)e.className=c;li.append(e)}
-    return li}));
-  $('again').hidden=!over;document.body.classList.toggle('turn',turn);
-  if(seen>=0&&list.length>seen){tone(660,.15);tone(880,.2,.08,.12);navigator.vibrate?.(60)}
+  say(over?(room.winner===me?'🎉 قفطك أبو علي! إنت قفطته':'قفطك أبو علي! صاحبك عرف رقمك'):!set?(repeated()?'رقمك السري بدون تكرار':'اختار رقمك السري'):!room.p1?'ننتظر صاحبك يدخل. رمز الغرفة: '+code:!both?'ننتظر صاحبك يختار رقمه':turn?'دورك، خمّن':'دور صاحبك…');
+  document.body.classList.toggle('turn',turn);
+  $('exit').hidden=false;$('share').hidden=!!room.p1;$('again').hidden=!over;
+  $('play').hidden=over||(set&&!turn);
+  send.textContent=set?'خمّن':'ثبّت';send.disabled=busy||typed.length<4||(!set&&repeated());
+  $('slots').replaceChildren(...[0,1,2,3].map(i=>{const e=document.createElement('span');e.textContent=typed[i]||'';return e}));
+  const mine=localStorage.getItem('s'+code);$('mine').textContent=mine?'رقمك السري: '+mine:'';
+  const key=code+':'+list.length;
+  if(key!==last){last=key;$('log').replaceChildren(...list.map(x=>{const li=document.createElement('li');
+    for(const [tag,t,c] of [['span',x.seat===me?'أنت':'صاحبك'],['b',x.guess],['span','صح: '+(x.a+x.b),'mv'],['span','بمكانها: '+x.a,'ok']]){const e=document.createElement(tag);e.textContent=t;if(c)e.className=c;li.append(e)}
+    return li}))}
+  if(seen>=0&&list.length>seen){beep(660,.15);beep(880,.2,.08,.12)}
   seen=list.length;
-  if(over&&!won){won=true;if(room.winner===me)party();else tone(196,.6,.12)}
+  if(over&&!won){won=true;if(room.winner===me)party();else beep(196,.6,.12)}
 }
 const q=new URLSearchParams(location.search).get('r')||localStorage.getItem('room');
 if(q)join(q);else home();
